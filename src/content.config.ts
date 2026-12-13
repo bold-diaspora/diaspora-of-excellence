@@ -35,6 +35,8 @@ const blog = defineCollection({
     description: z.string(),
     author: z.string().default('Diaspora of Excellence Editorial'),
     pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    heroImage: z.string().optional(),
     category: z.string().default('Editorial'),
     tags: z.array(z.enum(ALLOWED_TAGS)).max(5).default([]),
   }),
