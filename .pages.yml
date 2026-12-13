@@ -35,29 +35,29 @@ content:
           multiple: true
           max: 5
           values:
-            - Breaking News
-            - Diaspora Wins
-            - Global Culture
             - Arts & Culture
-            - Music
-            - Entertainment
-            - Film & TV
-            - Book Review
-            - Poems
-            - Business
-            - Economy
-            - Tech
-            - Science
-            - Health & Wellness
-            - Politics
             - Black History
-            - Opinion & Commentary
-            - Education
-            - Sports
-            - Religion
-            - Love
+            - Book Review
+            - Breaking News
+            - Business
             - Community
+            - Diaspora Wins
+            - Economy
+            - Education
+            - Entertainment
             - Fan Submission
+            - Film & TV
+            - Global Culture
+            - Health & Wellness
+            - Love
+            - Music
+            - Opinion & Commentary
+            - Poems
+            - Politics
+            - Religion
+            - Science
+            - Sports
+            - Tech
             - Other
       - name: body
         label: Article Content
