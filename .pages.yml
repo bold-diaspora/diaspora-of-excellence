@@ -1,0 +1,60 @@
+media:
+  input: src/content/blog
+  output: /blog
+
+content:
+  - name: blog
+    label: Blog Posts
+    path: src/content/blog
+    type: collection
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Summary / Excerpt
+        type: string
+        required: true
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+      - name: category
+        label: Category
+        type: string
+        default: Editorial
+      - name: tags
+        label: Tags (Pick up to 5)
+        type: select
+        options:
+          multiple: true
+          max: 5
+          values:
+            - Breaking News
+            - Diaspora Wins
+            - Global Culture
+            - Arts & Culture
+            - Music
+            - Entertainment
+            - Film & TV
+            - Book Review
+            - Poems
+            - Business
+            - Economy
+            - Tech
+            - Science
+            - Health & Wellness
+            - Politics
+            - Black History
+            - Opinion & Commentary
+            - Education
+            - Sports
+            - Religion
+            - Love
+            - Community
+            - Fan Submission
+            - Other
+      - name: body
+        label: Article Content
+        type: rich-text

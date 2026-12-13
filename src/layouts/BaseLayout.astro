@@ -1,0 +1,433 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Celebrating Black brilliance through breaking news, global diaspora culture, and everyday community wins.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Diaspora of Excellence</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/diaspora-sunburst.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('doe-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <script async src="https://tally.so/widgets/embed.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="/" class="brand-lockup">
+          <img
+            src="/diaspora-sunburst.png"
+            alt="Diaspora of Excellence Sunburst Logo"
+            class="brand-logo"
+            width="42"
+            height="42"
+          />
+          <span class="brand-wordmark">Diaspora <span class="header-gold">of</span> Excellence</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="/">Home</a>
+          <a href="/about">About</a>
+          <a href="/blog">Blog</a>
+          <a href="/submit-story">Submit a Story</a>
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Switch between light and dark mode"
+          >
+            <span class="theme-label" id="theme-label">Dark Mode</span>
+          </button>
+          <a href="/partnerships" class="nav-cta">Partnerships</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <p class="footer-mission">
+          Celebrating Black brilliance through breaking news, global diaspora culture,
+          and everyday community wins. We are the official hub for @bold_diaspora.
+        </p>
+
+        <div class="footer-right">
+          <div class="social-row" aria-label="Social Media Links">
+            <a
+              href="https://instagram.com/bold_diaspora"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              class="social-badge badge-ig"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+
+            <a
+              href="https://youtube.com/@bold_diaspora"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"
+              class="social-badge badge-yt"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+
+            <a
+              href="https://x.com/bold_diaspora"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X"
+              class="social-badge badge-dark"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </a>
+
+            <a
+              href="https://tiktok.com/@bold_diaspora"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+              class="social-badge badge-dark"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+            </a>
+          </div>
+
+          <p class="footer-copyright">
+            © 2026 Diaspora of Excellence. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        const label = document.getElementById('theme-label');
+        const root = document.documentElement;
+
+        const syncLabel = () => {
+          const current = root.getAttribute('data-theme') || 'light';
+          if (label) {
+            label.textContent = current === 'dark' ? 'Light Mode' : 'Dark Mode';
+          }
+        };
+
+        syncLabel();
+
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const current = root.getAttribute('data-theme') || 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('doe-theme', next);
+            } catch (_) {}
+            syncLabel();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root,
+  :root[data-theme='light'] {
+    --bg-page: #F7F4EF;
+    --bg-header: rgba(247, 244, 239, 0.96);
+    --bg-footer: #EDE7DC;
+    --surface-card: #FFFFFF;
+    --surface-embed: #0D0D0D;
+    --text-primary: #141414;
+    --text-secondary: rgba(20, 20, 20, 0.82);
+    --text-muted: rgba(20, 20, 20, 0.72);
+    --border-subtle: rgba(20, 20, 20, 0.14);
+    --accent-bronze: #94612E;
+    --accent-bronze-hover: #7B5024;
+    --accent-gold: #dbaa07;
+    --font-editorial: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  :root[data-theme='dark'] {
+    --bg-page: #0D0D0D;
+    --bg-header: rgba(13, 13, 13, 0.96);
+    --bg-footer: #050505;
+    --surface-card: #F7F4EF;
+    --surface-embed: rgba(255, 255, 255, 0.02);
+    --text-primary: #F5F2EB;
+    --text-secondary: rgba(245, 242, 235, 0.85);
+    --text-muted: rgba(245, 242, 235, 0.82);
+    --border-subtle: rgba(245, 242, 235, 0.14);
+    --accent-bronze: #94612E;
+    --accent-bronze-hover: #7B5024;
+    --accent-gold: #dbaa07;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.65;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  h1, h2, h3, .brand-wordmark {
+    font-family: var(--font-editorial);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    margin-top: 0;
+  }
+
+  .header-gold {
+    color: var(--accent-gold);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    background: var(--bg-header);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+
+  .nav-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .brand-wordmark {
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.98rem;
+  }
+
+  .nav-links a:hover {
+    color: var(--accent-bronze);
+  }
+
+  .theme-toggle {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent-bronze);
+    background: rgba(148, 97, 46, 0.1);
+  }
+
+  .nav-cta,
+  .btn-bronze {
+    background-color: var(--accent-bronze);
+    color: #FFFFFF;
+    padding: 0.65rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+    display: inline-block;
+    transition: background-color 0.2s ease;
+  }
+
+  .nav-cta:hover,
+  .btn-bronze:hover {
+    background-color: var(--accent-bronze-hover);
+    color: #FFFFFF;
+  }
+
+  .page-section {
+    padding: 3.75rem 0;
+  }
+
+  .page-lead {
+    max-width: 66ch;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+  }
+
+  .tally-wrap {
+    background: var(--surface-embed);
+    border: 1px solid rgba(148, 97, 46, 0.35);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .site-footer {
+    background-color: var(--bg-footer);
+    border-top: 1px solid var(--border-subtle);
+    padding: 2.75rem 0;
+    margin-top: 4rem;
+  }
+
+  .footer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .footer-mission {
+    max-width: 48ch;
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .footer-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1.15rem;
+  }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .social-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .social-badge:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+  }
+
+  .badge-ig {
+    background: #E1306C;
+  }
+
+  .badge-yt {
+    background: #FF0000;
+  }
+
+  .badge-dark {
+    background: #141414;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .footer-copyright {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  @media (max-width: 720px) {
+    .footer-right {
+      align-items: flex-start;
+    }
+
+    .footer-copyright {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,112 +1,174 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { ALLOWED_TAGS } from '../../content.config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout title="Blog">
+  <section class="page-section">
+    <div class="container">
+      <h1>Blog</h1>
+      <p class="page-lead">Features, commentary, and stories from Diaspora of Excellence.</p>
+
+      <div class="tag-filter-bar" role="group" aria-label="Filter posts by tag">
+        <button type="button" class="tag-pill active" data-tag="all">
+          All
+        </button>
+        {ALLOWED_TAGS.map((tag) => (
+          <button type="button" class="tag-pill" data-tag={tag.toLowerCase()}>
+            #{tag}
+          </button>
+        ))}
+      </div>
+
+      {posts.length === 0 ? (
+        <p class="page-lead" id="empty-state">Your first post will appear here once published through Pages CMS.</p>
+      ) : (
+        <>
+          <p class="page-lead" id="no-matches" style="display: none;">
+            No posts tagged with this topic yet.
+          </p>
+          <div class="blog-list" id="blog-list">
+            {posts.map((post) => {
+              const postTags = post.data.tags || [];
+              return (
+                <article
+                  class="blog-row"
+                  data-tags={postTags.map((t) => t.toLowerCase()).join(',')}
+                >
+                  <p class="meta">
+                    {post.data.category} · {post.data.pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                  </p>
+                  <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
+                  <p>{post.data.description}</p>
+                  {postTags.length > 0 && (
+                    <div class="post-tags">
+                      {postTags.map((tag) => (
+                        <span class="post-tag">#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('.tag-pill');
+    const rows = document.querySelectorAll('.blog-row');
+    const noMatches = document.getElementById('no-matches');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-tag') || 'all';
+
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        let visibleCount = 0;
+        rows.forEach((row) => {
+          const tags = (row.getAttribute('data-tags') || '')
+            .split(',')
+            .filter(Boolean);
+          const match = selected === 'all' || tags.includes(selected);
+          row.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+
+        if (noMatches) {
+          noMatches.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .tag-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .tag-pill {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 0.38rem 0.9rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .tag-pill:hover {
+    border-color: var(--accent-bronze);
+    color: var(--accent-bronze);
+  }
+
+  .tag-pill.active {
+    background: var(--accent-bronze);
+    border-color: var(--accent-bronze);
+    color: #FFFFFF;
+  }
+
+  .blog-list {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .blog-row {
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 1.5rem;
+  }
+
+  .blog-row h2 {
+    font-size: 1.75rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .blog-row h2 a:hover {
+    color: var(--accent-bronze);
+  }
+
+  .meta {
+    color: var(--accent-bronze);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0 0 0.35rem;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .post-tag {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-bronze);
+    background: rgba(148, 97, 46, 0.12);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Submit a Story">
+  <section class="page-section">
+    <div class="container">
+      <h1>Submit a Story</h1>
+      <p class="page-lead">
+        Share a pitch, spotlight someone making an impact, or send an anonymous tip. Selecting Anonymous Tip hides name fields and makes email optional.
+      </p>
+      <div class="tally-wrap">
+        <iframe
+          data-tally-src="https://tally.so/embed/M1AALX?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+          loading="lazy"
+          width="100%"
+          height="650"
+          frameborder="0"
+          marginheight="0"
+          marginwidth="0"
+          title="Submit a Story"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    margin-bottom: 0.5rem;
+  }
+</style>

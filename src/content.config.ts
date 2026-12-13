@@ -1,20 +1,42 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
+
+export const ALLOWED_TAGS = [
+  'Breaking News',
+  'Diaspora Wins',
+  'Global Culture',
+  'Arts & Culture',
+  'Music',
+  'Entertainment',
+  'Film & TV',
+  'Book Review',
+  'Poems',
+  'Business',
+  'Economy',
+  'Tech',
+  'Science',
+  'Health & Wellness',
+  'Politics',
+  'Black History',
+  'Opinion & Commentary',
+  'Education',
+  'Sports',
+  'Religion',
+  'Love',
+  'Community',
+  'Fan Submission',
+  'Other',
+] as const;
 
 const blog = defineCollection({
-	// Load Markdown and MDX files in the `src/content/blog/` directory.
-	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-	// Type-check frontmatter using a schema
-	schema: ({ image }) =>
-		z.object({
-			title: z.string(),
-			description: z.string(),
-			// Transform string to Date object
-			pubDate: z.coerce.date(),
-			updatedDate: z.coerce.date().optional(),
-			heroImage: z.optional(image()),
-		}),
+  loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    category: z.string().default('Editorial'),
+    tags: z.array(z.enum(ALLOWED_TAGS)).max(5).default([]),
+  }),
 });
 
 export const collections = { blog };
