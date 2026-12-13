@@ -12,13 +12,18 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const formattedDate = post.data.pubDate.toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
   <article class="page-section">
     <div class="container article-container">
       <p class="meta">
-        {post.data.category} · {post.data.pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+        {post.data.category} · By {post.data.author} · {formattedDate}
       </p>
       <h1>{post.data.title}</h1>
       <p class="subtitle">{post.data.description}</p>

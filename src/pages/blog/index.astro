@@ -35,13 +35,18 @@ const posts = (await getCollection('blog')).sort(
           <div class="blog-list" id="blog-list">
             {posts.map((post) => {
               const postTags = post.data.tags || [];
+              const formattedDate = post.data.pubDate.toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+              });
               return (
                 <article
                   class="blog-row"
                   data-tags={postTags.map((t) => t.toLowerCase()).join(',')}
                 >
                   <p class="meta">
-                    {post.data.category} · {post.data.pubDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                    {post.data.category} · By {post.data.author} · {formattedDate}
                   </p>
                   <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
                   <p>{post.data.description}</p>

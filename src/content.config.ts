@@ -33,6 +33,7 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    author: z.string().default('Diaspora of Excellence Editorial'),
     pubDate: z.coerce.date(),
     category: z.string().default('Editorial'),
     tags: z.array(z.enum(ALLOWED_TAGS)).max(5).default([]),

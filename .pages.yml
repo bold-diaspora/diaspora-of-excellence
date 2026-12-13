@@ -16,6 +16,10 @@ content:
         label: Summary / Excerpt
         type: string
         required: true
+      - name: author
+        label: Author
+        type: string
+        default: Diaspora of Excellence Editorial
       - name: pubDate
         label: Publish Date
         type: date
