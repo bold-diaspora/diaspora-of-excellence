@@ -6,6 +6,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+const categories = Array.from(
+  new Set(posts.map((p) => p.data.category).filter(Boolean))
+).sort();
+
+const authors = Array.from(
+  new Set(posts.map((p) => p.data.author).filter(Boolean))
+).sort();
 ---
 
 <BaseLayout title="Blog">
@@ -14,15 +22,40 @@ const posts = (await getCollection('blog')).sort(
       <h1>Blog</h1>
       <p class="page-lead">Features, commentary, and stories from Diaspora of Excellence.</p>
 
-      <div class="tag-filter-bar" role="group" aria-label="Filter posts by tag">
-        <button type="button" class="tag-pill active" data-tag="all">
-          All
+      <div class="filter-bar" role="region" aria-label="Filter blog posts">
+        <div class="filter-group">
+          <label for="filter-category">Category</label>
+          <select id="filter-category" class="filter-select">
+            <option value="all">All Categories</option>
+            {categories.map((cat) => (
+              <option value={cat.toLowerCase()}>{cat}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-tag">Tag</label>
+          <select id="filter-tag" class="filter-select">
+            <option value="all">All Tags</option>
+            {ALLOWED_TAGS.map((tag) => (
+              <option value={tag.toLowerCase()}>#{tag}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-author">Author</label>
+          <select id="filter-author" class="filter-select">
+            <option value="all">All Authors</option>
+            {authors.map((author) => (
+              <option value={author.toLowerCase()}>{author}</option>
+            ))}
+          </select>
+        </div>
+
+        <button type="button" id="reset-filters" class="reset-btn" style="display: none;">
+          Reset filters
         </button>
-        {ALLOWED_TAGS.map((tag) => (
-          <button type="button" class="tag-pill" data-tag={tag.toLowerCase()}>
-            #{tag}
-          </button>
-        ))}
       </div>
 
       {posts.length === 0 ? (
@@ -30,7 +63,7 @@ const posts = (await getCollection('blog')).sort(
       ) : (
         <>
           <p class="page-lead" id="no-matches" style="display: none;">
-            No posts tagged with this topic yet.
+            No posts match your selected filters.
           </p>
           <div class="blog-list" id="blog-list">
             {posts.map((post) => {
@@ -43,6 +76,8 @@ const posts = (await getCollection('blog')).sort(
               return (
                 <article
                   class="blog-row"
+                  data-category={(post.data.category || '').toLowerCase()}
+                  data-author={(post.data.author || '').toLowerCase()}
                   data-tags={postTags.map((t) => t.toLowerCase()).join(',')}
                 >
                   <p class="meta">
@@ -69,31 +104,56 @@ const posts = (await getCollection('blog')).sort(
 
 <script is:inline>
   (() => {
-    const buttons = document.querySelectorAll('.tag-pill');
+    const categorySelect = document.getElementById('filter-category');
+    const tagSelect = document.getElementById('filter-tag');
+    const authorSelect = document.getElementById('filter-author');
+    const resetBtn = document.getElementById('reset-filters');
     const rows = document.querySelectorAll('.blog-row');
     const noMatches = document.getElementById('no-matches');
 
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const selected = btn.getAttribute('data-tag') || 'all';
+    function applyFilters() {
+      const selectedCat = categorySelect ? categorySelect.value : 'all';
+      const selectedTag = tagSelect ? tagSelect.value : 'all';
+      const selectedAuthor = authorSelect ? authorSelect.value : 'all';
 
-        buttons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+      const isFiltered =
+        selectedCat !== 'all' || selectedTag !== 'all' || selectedAuthor !== 'all';
 
-        let visibleCount = 0;
-        rows.forEach((row) => {
-          const tags = (row.getAttribute('data-tags') || '')
-            .split(',')
-            .filter(Boolean);
-          const match = selected === 'all' || tags.includes(selected);
-          row.style.display = match ? '' : 'none';
-          if (match) visibleCount++;
-        });
+      if (resetBtn) {
+        resetBtn.style.display = isFiltered ? 'inline-flex' : 'none';
+      }
 
-        if (noMatches) {
-          noMatches.style.display = visibleCount === 0 ? 'block' : 'none';
-        }
+      let visibleCount = 0;
+      rows.forEach((row) => {
+        const cat = row.getAttribute('data-category') || '';
+        const author = row.getAttribute('data-author') || '';
+        const tags = (row.getAttribute('data-tags') || '')
+          .split(',')
+          .filter(Boolean);
+
+        const matchCat = selectedCat === 'all' || cat === selectedCat;
+        const matchTag = selectedTag === 'all' || tags.includes(selectedTag);
+        const matchAuthor = selectedAuthor === 'all' || author === selectedAuthor;
+
+        const match = matchCat && matchTag && matchAuthor;
+        row.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
       });
+
+      if (noMatches) {
+        noMatches.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+    }
+
+    categorySelect?.addEventListener('change', applyFilters);
+    tagSelect?.addEventListener('change', applyFilters);
+    authorSelect?.addEventListener('change', applyFilters);
+
+    resetBtn?.addEventListener('click', () => {
+      if (categorySelect) categorySelect.value = 'all';
+      if (tagSelect) tagSelect.value = 'all';
+      if (authorSelect) authorSelect.value = 'all';
+      applyFilters();
     });
   })();
 </script>
@@ -104,19 +164,61 @@ const posts = (await getCollection('blog')).sort(
     margin-bottom: 0.5rem;
   }
 
-  .tag-filter-bar {
+  .filter-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-bottom: 2.25rem;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
-  .tag-pill {
-    background: transparent;
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 185px;
+  }
+
+  .filter-group label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-bronze);
+  }
+
+  .filter-select {
+    appearance: none;
+    background-color: var(--bg-primary, transparent);
     color: var(--text-primary);
     border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    padding: 0.38rem 0.9rem;
+    border-radius: 8px;
+    padding: 0.55rem 2.2rem 0.55rem 0.85rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394612E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    transition: border-color 0.18s ease;
+  }
+
+  .filter-select:hover,
+  .filter-select:focus {
+    outline: none;
+    border-color: var(--accent-bronze);
+  }
+
+  .reset-btn {
+    align-items: center;
+    background: transparent;
+    color: var(--accent-bronze);
+    border: 1px solid var(--accent-bronze);
+    border-radius: 8px;
+    padding: 0.55rem 0.95rem;
     font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 600;
@@ -124,14 +226,8 @@ const posts = (await getCollection('blog')).sort(
     transition: all 0.18s ease;
   }
 
-  .tag-pill:hover {
-    border-color: var(--accent-bronze);
-    color: var(--accent-bronze);
-  }
-
-  .tag-pill.active {
+  .reset-btn:hover {
     background: var(--accent-bronze);
-    border-color: var(--accent-bronze);
     color: #FFFFFF;
   }
 
