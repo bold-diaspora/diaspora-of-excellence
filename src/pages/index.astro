@@ -16,7 +16,7 @@ const posts = (await getCollection('blog'))
           Breaking news, global diaspora culture, and everyday community wins, plus open submissions and brand partnerships.
         </p>
         <div class="hero-actions">
-          <a href="/blog" class="btn-bronze">Read the Articles</a>
+          <a href="/articles" class="btn-bronze">Read the Articles</a>
           <a href="/submit-story" class="btn-outline">Submit a Story</a>
         </div>
       </div>
@@ -37,7 +37,7 @@ const posts = (await getCollection('blog'))
     <div class="container">
       <div class="section-head">
         <h2>Latest Stories</h2>
-        <a href="/blog" class="text-link">View all →</a>
+        <a href="/articles" class="text-link">View all →</a>
       </div>
 
       {posts.length === 0 ? (
@@ -49,7 +49,7 @@ const posts = (await getCollection('blog'))
               <p class="post-meta">
                 {post.data.category} · {post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </p>
-              <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+              <h3><a href={`/articles/${post.id}`}>{post.data.title}</a></h3>
               <p>{post.data.description}</p>
             </article>
           ))}

@@ -22,7 +22,7 @@ const authors = Array.from(
       <h1>Articles</h1>
       <p class="page-lead">Features, commentary, and stories from Diaspora of Excellence.</p>
 
-      <div class="filter-bar" role="region" aria-label="Filter blog posts">
+      <div class="filter-bar" role="region" aria-label="Filter articles">
         <div class="filter-group">
           <label for="filter-category">Category</label>
           <select id="filter-category" class="filter-select">
@@ -53,6 +53,18 @@ const authors = Array.from(
           </select>
         </div>
 
+        <div class="filter-group">
+          <label for="filter-date">Date</label>
+          <select id="filter-date" class="filter-select">
+            <option value="all">All Dates</option>
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="7">Last 7 Days</option>
+            <option value="30">Last 30 Days</option>
+            <option value="365">Last Year</option>
+          </select>
+        </div>
+
         <button type="button" id="reset-filters" class="reset-btn" style="display: none;">
           Reset filters
         </button>
@@ -68,22 +80,25 @@ const authors = Array.from(
           <div class="blog-list" id="blog-list">
             {posts.map((post) => {
               const postTags = post.data.tags || [];
-              const formattedDate = post.data.pubDate.toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
+              const pubDateObj = new Date(post.data.pubDate);
+              const isoDate = pubDateObj.toISOString().split("T")[0];
+              const formattedDate = pubDateObj.toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
               });
               return (
                 <article
                   class="blog-row"
-                  data-category={(post.data.category || '').toLowerCase()}
-                  data-author={(post.data.author || '').toLowerCase()}
-                  data-tags={postTags.map((t) => t.toLowerCase()).join(',')}
+                  data-category={(post.data.category || "").toLowerCase()}
+                  data-author={(post.data.author || "").toLowerCase()}
+                  data-tags={postTags.map((t) => t.toLowerCase()).join(",")}
+                  data-date={isoDate}
                 >
                   <p class="meta">
                     {post.data.category} · By {post.data.author} · {formattedDate}
                   </p>
-                  <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
+                  <h2><a href={`/articles/${post.id}`}>{post.data.title}</a></h2>
                   <p>{post.data.description}</p>
                   {postTags.length > 0 && (
                     <div class="post-tags">
@@ -104,55 +119,81 @@ const authors = Array.from(
 
 <script is:inline>
   (() => {
-    const categorySelect = document.getElementById('filter-category');
-    const tagSelect = document.getElementById('filter-tag');
-    const authorSelect = document.getElementById('filter-author');
-    const resetBtn = document.getElementById('reset-filters');
-    const rows = document.querySelectorAll('.blog-row');
-    const noMatches = document.getElementById('no-matches');
+    const categorySelect = document.getElementById("filter-category");
+    const tagSelect = document.getElementById("filter-tag");
+    const authorSelect = document.getElementById("filter-author");
+    const dateSelect = document.getElementById("filter-date");
+    const resetBtn = document.getElementById("reset-filters");
+    const listContainer = document.getElementById("blog-list");
+    const rows = Array.from(document.querySelectorAll(".blog-row"));
+    const noMatches = document.getElementById("no-matches");
+    const now = new Date();
 
     function applyFilters() {
-      const selectedCat = categorySelect ? categorySelect.value : 'all';
-      const selectedTag = tagSelect ? tagSelect.value : 'all';
-      const selectedAuthor = authorSelect ? authorSelect.value : 'all';
+      const selectedCat = categorySelect ? categorySelect.value : "all";
+      const selectedTag = tagSelect ? tagSelect.value : "all";
+      const selectedAuthor = authorSelect ? authorSelect.value : "all";
+      const selectedDate = dateSelect ? dateSelect.value : "all";
 
       const isFiltered =
-        selectedCat !== 'all' || selectedTag !== 'all' || selectedAuthor !== 'all';
+        selectedCat !== "all" ||
+        selectedTag !== "all" ||
+        selectedAuthor !== "all" ||
+        selectedDate !== "all";
 
       if (resetBtn) {
-        resetBtn.style.display = isFiltered ? 'inline-flex' : 'none';
+        resetBtn.style.display = isFiltered ? "inline-flex" : "none";
       }
 
       let visibleCount = 0;
       rows.forEach((row) => {
-        const cat = row.getAttribute('data-category') || '';
-        const author = row.getAttribute('data-author') || '';
-        const tags = (row.getAttribute('data-tags') || '')
-          .split(',')
+        const cat = row.getAttribute("data-category") || "";
+        const author = row.getAttribute("data-author") || "";
+        const tags = (row.getAttribute("data-tags") || "")
+          .split(",")
           .filter(Boolean);
+        const dateStr = row.getAttribute("data-date") || "";
+        const rowDate = dateStr ? new Date(dateStr + "T00:00:00") : null;
 
-        const matchCat = selectedCat === 'all' || cat === selectedCat;
-        const matchTag = selectedTag === 'all' || tags.includes(selectedTag);
-        const matchAuthor = selectedAuthor === 'all' || author === selectedAuthor;
+        let matchDate = true;
+        if (rowDate && ["7", "30", "365"].includes(selectedDate)) {
+          const diffDays = (now.getTime() - rowDate.getTime()) / (1000 * 60 * 60 * 24);
+          matchDate = diffDays <= Number(selectedDate);
+        }
 
-        const match = matchCat && matchTag && matchAuthor;
-        row.style.display = match ? '' : 'none';
+        const matchCat = selectedCat === "all" || cat === selectedCat;
+        const matchTag = selectedTag === "all" || tags.includes(selectedTag);
+        const matchAuthor = selectedAuthor === "all" || author === selectedAuthor;
+
+        const match = matchCat && matchTag && matchAuthor && matchDate;
+        row.style.display = match ? "" : "none";
         if (match) visibleCount++;
       });
 
+      if (listContainer && (selectedDate === "newest" || selectedDate === "oldest")) {
+        const sorted = [...rows].sort((a, b) => {
+          const timeA = new Date((a.getAttribute("data-date") || "1970-01-01") + "T00:00:00").getTime();
+          const timeB = new Date((b.getAttribute("data-date") || "1970-01-01") + "T00:00:00").getTime();
+          return selectedDate === "newest" ? timeB - timeA : timeA - timeB;
+        });
+        sorted.forEach((row) => listContainer.appendChild(row));
+      }
+
       if (noMatches) {
-        noMatches.style.display = visibleCount === 0 ? 'block' : 'none';
+        noMatches.style.display = visibleCount === 0 ? "block" : "none";
       }
     }
 
-    categorySelect?.addEventListener('change', applyFilters);
-    tagSelect?.addEventListener('change', applyFilters);
-    authorSelect?.addEventListener('change', applyFilters);
+    categorySelect?.addEventListener("change", applyFilters);
+    tagSelect?.addEventListener("change", applyFilters);
+    authorSelect?.addEventListener("change", applyFilters);
+    dateSelect?.addEventListener("change", applyFilters);
 
-    resetBtn?.addEventListener('click', () => {
-      if (categorySelect) categorySelect.value = 'all';
-      if (tagSelect) tagSelect.value = 'all';
-      if (authorSelect) authorSelect.value = 'all';
+    resetBtn?.addEventListener("click", () => {
+      if (categorySelect) categorySelect.value = "all";
+      if (tagSelect) tagSelect.value = "all";
+      if (authorSelect) authorSelect.value = "all";
+      if (dateSelect) dateSelect.value = "all";
       applyFilters();
     });
   })();

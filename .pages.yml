@@ -1,11 +1,11 @@
 media:
-  input: src/content/blog
-  output: /blog
+  input: src/content/articles
+  output: /articles
 
 content:
   - name: blog
     label: Blog Posts
-    path: src/content/blog
+    path: src/content/articles
     type: collection
     fields:
       - name: title
