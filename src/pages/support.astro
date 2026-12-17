@@ -1,0 +1,155 @@
+---
+const PAYPAL_URL = "https://paypal.me/YOUR_HANDLE";
+const CASHAPP_HANDLE = "$YOUR_CASHTAG";
+const CASHAPP_URL = "https://cash.app/$YOUR_CASHTAG";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support Diaspora of Excellence</title>
+    <script src="https://js.stripe.com/dahlia/stripe.js"></script>
+    <style>
+      :root {
+        --bg: #faf9f6;
+        --text: #1c1917;
+        --accent: #b8860b;
+        --muted: #57534e;
+        --card-border: #e7e5e4;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121212;
+          --text: #f5f5f4;
+          --accent: #d4af37;
+          --muted: #a8a29e;
+          --card-border: #292524;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      .support-container {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 2rem;
+      }
+
+      .intro {
+        color: var(--muted);
+        margin-bottom: 2rem;
+      }
+
+      #checkout-form {
+        min-height: 280px;
+        margin-bottom: 2rem;
+      }
+
+      .alt-methods {
+        border-top: 1px solid var(--card-border);
+        padding-top: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .alt-btn {
+        display: inline-block;
+        padding: 0.65rem 1.2rem;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        text-decoration: none;
+        border-radius: 4px;
+        font-weight: 500;
+      }
+
+      .alt-btn:hover {
+        background-color: var(--accent);
+        color: var(--bg);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="support-container">
+      <h1>Support Diaspora of Excellence</h1>
+      <p class="intro">
+        Voluntary one-time contributions help fund independent essays, research, and ongoing publishing.
+      </p>
+
+      <div id="checkout-form"></div>
+
+      <div class="alt-methods">
+        <a class="alt-btn" href={PAYPAL_URL} target="_blank" rel="noopener noreferrer">
+          Support via PayPal
+        </a>
+        <a class="alt-btn" href={CASHAPP_URL} target="_blank" rel="noopener noreferrer">
+          Cash App: {CASHAPP_HANDLE}
+        </a>
+      </div>
+    </main>
+
+    <script is:inline>
+      (async () => {
+        const stripe = Stripe(
+          "pk_live_51UnZxs0k0JeDEbzrIQCZmJ7yfh3IVPBoldHCUszPmhldN9Vo99Ka1NkI4xtmkenBjRRT7fXJZvQOxf9ppD820ILO00C3AG123S"
+        );
+
+        const getAppearance = (isDark) => ({
+          theme: isDark ? "night" : "stripe",
+          inputs: "spaced",
+          labels: "auto",
+          variables: {
+            borderRadius: "4px",
+            colorBackground: isDark ? "#121212" : "#faf9f6",
+            colorDanger: "#b91c1c",
+            colorPrimary: isDark ? "#d4af37" : "#b8860b",
+            colorSuccess: "#15803d",
+            colorText: isDark ? "#f5f5f4" : "#1c1917",
+            fontFamily: "default",
+            fontSizeBase: "16px",
+            spacingUnit: "4px",
+          },
+        });
+
+        const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+        const clientSecret = fetch("/create-checkout-session", { method: "POST" })
+          .then((res) => res.json())
+          .then((json) => json.client_secret);
+
+        const checkout = stripe.initCheckoutFormSdk({
+          clientSecret,
+          appearance: getAppearance(mediaQuery.matches),
+        });
+
+        const checkoutForm = checkout.createForm({ layout: "expanded" });
+        checkoutForm.mount("#checkout-form");
+
+        mediaQuery.addEventListener("change", (event) => {
+          checkout.changeAppearance(getAppearance(event.matches));
+        });
+
+        const loadActionsResult = await checkout.loadActions();
+        if (loadActionsResult.type === "success") {
+          checkoutForm.on("confirm", (event) => {
+            loadActionsResult.actions.confirm({ formConfirmEvent: event });
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
