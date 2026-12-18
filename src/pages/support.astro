@@ -1,320 +1,518 @@
 ---
-const CASHAPP_HANDLE = "$BoldDiaspora";
-const CASHAPP_URL = "https://cash.app/$BoldDiaspora";
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const STRIPE_KEY = "pk_live_51UnZxs0k0JeDEbzrIQCZmJ7yfh3IVPBoldHCUszPmhldN9Vo99Ka1NkI4xtmkenBjRRT7fXJZvQOxf9ppD820ILO00C3AG123S";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Support Diaspora of Excellence</title>
-    <script src="https://js.stripe.com/v3/"></script>
-    <style>
-      :root {
-        --bg: #faf9f6;
-        --panel: #ffffff;
-        --text: #1c1917;
-        --accent: #b8860b;
-        --muted: #57534e;
-        --border: #d6d3d1;
-      }
+<BaseLayout
+  title="Support"
+  description="Support independent Black storytelling and global diaspora coverage."
+>
+  <section class="page-section">
+    <div class="container">
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0c0c0c;
-          --panel: #14120f;
-          --text: #f5f5f4;
-          --accent: #d4af37;
-          --muted: #a8a29e;
-          --border: #3a311d;
-        }
-      }
-
-      body {
-        margin: 0;
-        font-family: system-ui, -apple-system, sans-serif;
-        background-color: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-      }
-
-      .support-container {
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 3rem 1.25rem;
-      }
-
-      h1 {
-        margin: 0 0 0.5rem;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 2.25rem;
-        font-weight: 500;
-      }
-
-      .intro {
-        color: var(--muted);
-        margin-bottom: 1.75rem;
-      }
-
-      .support-card {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .amount-selector {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-        margin-bottom: 1.25rem;
-      }
-
-      .amount-btn {
-        padding: 0.6rem 1.2rem;
-        border: 1px solid var(--border);
-        background: transparent;
-        color: var(--text);
-        border-radius: 8px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .amount-btn.active,
-      .amount-btn:hover {
-        border-color: var(--accent);
-        background-color: var(--accent);
-        color: #121212;
-      }
-
-      #checkout-form {
-        min-height: 240px;
-      }
-
-      #checkout-status {
-        margin-top: 0.75rem;
-        font-size: 0.9rem;
-        color: var(--muted);
-        white-space: pre-wrap;
-      }
-
-      .custom-amount-box {
-        border-top: 1px solid var(--border);
-        padding-top: 1.25rem;
-        margin-top: 1.25rem;
-      }
-
-      .custom-amount-box p {
-        margin: 0 0 0.75rem;
-        color: var(--muted);
-      }
-
-      .custom-btn {
-        display: inline-block;
-        padding: 0.75rem 1.35rem;
-        border: none;
-        background-color: var(--accent);
-        color: #121212;
-        border-radius: 8px;
-        font-size: 0.95rem;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      .custom-btn:disabled {
-        opacity: 0.7;
-        cursor: wait;
-      }
-
-      .alt-methods {
-        border-top: 1px solid var(--border);
-        padding-top: 1.25rem;
-        margin-top: 1.25rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-      }
-
-      .alt-btn {
-        display: inline-block;
-        padding: 0.65rem 1.2rem;
-        border: 1px solid var(--accent);
-        color: var(--accent);
-        text-decoration: none;
-        border-radius: 8px;
-        font-weight: 600;
-      }
-
-      .alt-btn:hover {
-        background-color: var(--accent);
-        color: #121212;
-      }
-    </style>
-  </head>
-  <body>
-    <main class="support-container">
       <h1>Support Diaspora of Excellence</h1>
-      <p class="intro">
-        Voluntary one-time contributions help fund independent essays, research, and ongoing publishing.
+
+      <p class="page-lead">
+        Your support helps us celebrate Black brilliance,
+        amplify community voices, and share stories from
+        across the global diaspora.
       </p>
 
-      <section class="support-card" aria-label="Contribution checkout">
-        <div class="amount-selector" id="amount-selector">
-          <button type="button" class="amount-btn" data-amount="1000">$10</button>
-          <button type="button" class="amount-btn active" data-amount="2500">$25</button>
-          <button type="button" class="amount-btn" data-amount="5000">$50</button>
-          <button type="button" class="amount-btn" data-amount="10000">$100</button>
+      <div class="tally-wrap support-wrapper">
+        <div class="support-card" data-key={STRIPE_KEY}>
+
+          <div id="return-message" hidden></div>
+
+          <div id="payment-options">
+
+            <h2>Make a Contribution</h2>
+
+            <p class="description">
+              Choose a one-time contribution amount.
+            </p>
+
+            <div class="amount-selector">
+              <button
+                type="button"
+                class="amount-btn"
+                data-amount="1000"
+                aria-pressed="false"
+              >
+                $10
+              </button>
+
+              <button
+                type="button"
+                class="amount-btn"
+                data-amount="2500"
+                aria-pressed="true"
+              >
+                $25
+              </button>
+
+              <button
+                type="button"
+                class="amount-btn"
+                data-amount="5000"
+                aria-pressed="false"
+              >
+                $50
+              </button>
+
+              <button
+                type="button"
+                class="amount-btn"
+                data-amount="10000"
+                aria-pressed="false"
+              >
+                $100
+              </button>
+            </div>
+
+            <div id="checkout-status" role="status">
+              Loading secure checkout...
+            </div>
+
+            <div id="checkout-form"></div>
+
+            <div class="custom-section">
+
+              <h3>Want to select your own amount?</h3>
+
+              <button
+                type="button"
+                id="custom-amount-btn"
+                class="btn-bronze"
+              >
+                Click here to enter a custom amount
+              </button>
+
+              <div id="custom-status" role="status"></div>
+
+            </div>
+
+            <div class="cashapp-section">
+
+              <h3>Prefer Cash App?</h3>
+
+              <a
+                href="https://cash.app/$BoldDiaspora"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cashapp-btn"
+              >
+                Cash App: $BoldDiaspora
+              </a>
+
+            </div>
+
+          </div>
+
         </div>
+      </div>
 
-        <div id="checkout-form"></div>
-        <div id="checkout-status">Loading checkout...</div>
+    </div>
+  </section>
 
-        <div class="custom-amount-box">
-          <p>Want to select your own amount?</p>
-          <button id="custom-amount-btn" class="custom-btn" type="button">
-            Click here to enter a custom amount
-          </button>
-        </div>
+  <!-- Independent custom amount checkout -->
 
-        <div class="alt-methods">
-          <a class="alt-btn" href={CASHAPP_URL} target="_blank" rel="noopener noreferrer">
-            Cash App: {CASHAPP_HANDLE}
-          </a>
-        </div>
-      </section>
-    </main>
+  <script is:inline id="custom-amount-standalone">
+    (() => {
+      const button = document.getElementById("custom-amount-btn");
+      const status = document.getElementById("custom-status");
 
-    <script is:inline>
-      (() => {
-        const statusEl = document.getElementById("checkout-status");
-        const setStatus = (msg) => {
-          if (statusEl) statusEl.textContent = msg;
-        };
+      if (!button) return;
 
-        if (typeof window.Stripe !== "function") {
-          setStatus("Stripe.js failed to load. Check ad blockers or Content Security Policy.");
-          return;
-        }
+      const originalText = button.textContent;
 
-        const stripe = window.Stripe(
-          "pk_live_51UnZxs0k0JeDEbzrIQCZmJ7yfh3IVPBoldHCUszPmhldN9Vo99Ka1NkI4xtmkenBjRRT7fXJZvQOxf9ppD820ILO00C3AG123S"
-        );
+      window.addEventListener("pageshow", () => {
+        button.disabled = false;
+        button.textContent = originalText;
+        status.textContent = "";
+      });
 
-        let embeddedCheckout = null;
-        let activeAmount = 2500;
+      button.addEventListener("click", async () => {
+        if (button.disabled) return;
 
-        async function mountEmbeddedCheckout(amount) {
-          activeAmount = amount;
-          setStatus(`Preparing $${(amount / 100).toFixed(0)} embedded checkout...`);
+        button.disabled = true;
+        button.textContent = "Opening Stripe...";
+        status.textContent = "";
 
-          if (embeddedCheckout && typeof embeddedCheckout.destroy === "function") {
-            embeddedCheckout.destroy();
-            embeddedCheckout = null;
+        try {
+          const response = await fetch(
+            "/create-checkout-session",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                mode: "hosted",
+              }),
+              signal: AbortSignal.timeout(20000),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok || !data.url) {
+            throw new Error("Checkout unavailable.");
           }
 
-          const container = document.getElementById("checkout-form");
-          if (container) container.innerHTML = "";
+          const destination = new URL(data.url);
+
+          if (destination.origin !== "https://checkout.stripe.com") {
+            throw new Error("Invalid checkout destination.");
+          }
+
+          window.location.assign(destination.href);
+
+        } catch (error) {
+          console.error("Custom checkout failed:", error.name);
+
+          status.textContent =
+            "Unable to open Stripe. Please try again or use Cash App.";
+
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      });
+    })();
+  </script>
+
+  <!-- Embedded Stripe checkout -->
+
+  <script is:inline id="support-embedded">
+    (() => {
+      const status = document.getElementById("checkout-status");
+
+      const buttons = [
+        ...document.querySelectorAll(".amount-btn")
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const returnMessage = document.getElementById("return-message");
+
+      if (
+        params.has("session_id") ||
+        params.get("status") === "success"
+      ) {
+        document.getElementById("payment-options").hidden = true;
+
+        returnMessage.hidden = false;
+
+        returnMessage.textContent =
+          "You've returned from Stripe. Please check your payment confirmation before contributing again. ";
+
+        const link = document.createElement("a");
+
+        link.href = "/support/";
+        link.textContent = "Make another contribution";
+
+        returnMessage.append(link);
+
+        return;
+      }
+
+      if (params.get("status") === "cancel") {
+        returnMessage.hidden = false;
+
+        returnMessage.textContent =
+          "Your checkout was canceled. You can select another amount below.";
+      }
+
+      let stripePromise = null;
+      let stripe = null;
+      let checkout = null;
+      let selectedAmount = 2500;
+      let revision = 0;
+      let running = false;
+
+      function loadStripe() {
+        if (typeof window.Stripe === "function") {
+          return Promise.resolve(window.Stripe);
+        }
+
+        if (stripePromise) return stripePromise;
+
+        stripePromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+
+          script.src = "https://js.stripe.com/endive/stripe.js";
+          script.async = true;
+
+          const timeout = setTimeout(() => {
+            fail("Stripe.js timed out.");
+          }, 15000);
+
+          function fail(message) {
+            clearTimeout(timeout);
+            script.remove();
+            stripePromise = null;
+            reject(new Error(message));
+          }
+
+          script.onload = () => {
+            clearTimeout(timeout);
+
+            if (typeof window.Stripe !== "function") {
+              fail("Stripe.js did not initialize.");
+              return;
+            }
+
+            resolve(window.Stripe);
+          };
+
+          script.onerror = () => {
+            fail("Stripe.js failed to download.");
+          };
+
+          document.head.appendChild(script);
+        });
+
+        return stripePromise;
+      }
+
+      async function initializeCheckout(amount) {
+        selectedAmount = amount;
+        revision++;
+
+        buttons.forEach((button) => {
+          button.setAttribute(
+            "aria-pressed",
+            String(Number(button.dataset.amount) === amount)
+          );
+        });
+
+        status.textContent =
+          "Preparing $" + amount / 100 + " checkout...";
+
+        if (running) return;
+
+        running = true;
+
+        while (true) {
+          const currentRevision = revision;
+          const currentAmount = selectedAmount;
 
           try {
-            if (typeof stripe.initEmbeddedCheckout !== "function") {
-              setStatus(
-                "Embedded Checkout SDK is unavailable on this session. Use 'Click here to enter a custom amount' or Cash App below."
-              );
-              return;
+            if (checkout) {
+              checkout.destroy();
+              checkout = null;
+            }
+
+            const Stripe = await loadStripe();
+
+            if (currentRevision !== revision) continue;
+
+            const publicKey =
+              document.querySelector(".support-card").dataset.key;
+
+            if (!stripe) {
+              stripe = Stripe(publicKey);
             }
 
             const fetchClientSecret = async () => {
-              const res = await fetch("/create-checkout-session", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ amount: activeAmount }),
-              });
-              const data = await res.json();
-              if (!res.ok || !data.client_secret) {
-                throw new Error(data.error || `HTTP ${res.status}`);
+              const response = await fetch(
+                "/create-checkout-session",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    amount: currentAmount,
+                  }),
+                  signal: AbortSignal.timeout(20000),
+                }
+              );
+
+              const data = await response.json();
+
+              if (!response.ok || !data.client_secret) {
+                throw new Error(
+                  "Checkout session failed. HTTP " + response.status
+                );
               }
+
               return data.client_secret;
             };
 
-            embeddedCheckout = await stripe.initEmbeddedCheckout({ fetchClientSecret });
-            embeddedCheckout.mount("#checkout-form");
-            setStatus("");
-          } catch (err) {
-            setStatus(`Embedded checkout error: ${err?.message || err}`);
+            checkout = await stripe.createEmbeddedCheckoutPage({
+              fetchClientSecret,
+            });
+
+            if (currentRevision !== revision) continue;
+
+            checkout.mount("#checkout-form");
+
+            status.textContent = "";
+
+          } catch (error) {
+            if (currentRevision !== revision) continue;
+
+            console.error(
+              "Embedded checkout failed:",
+              error.name
+            );
+
+            status.textContent =
+              "Secure checkout could not load. Select an amount to retry, enter a custom amount below, or use Cash App.";
           }
+
+          if (currentRevision === revision) break;
         }
 
-        document.querySelectorAll(".amount-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            document.querySelectorAll(".amount-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            mountEmbeddedCheckout(Number(btn.dataset.amount));
-          });
+        running = false;
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          initializeCheckout(Number(button.dataset.amount));
         });
+      });
 
-        document.getElementById("custom-amount-btn")?.addEventListener("click", async () => {
-          const btn = document.getElementById("custom-amount-btn");
-          btn.disabled = true;
-          const prevLabel = btn.textContent;
-          btn.textContent = "Opening Stripe...";
-          setStatus("");
+      initializeCheckout(2500);
+    })();
+  </script>
+</BaseLayout>
 
-          try {
-            const res = await fetch("/create-checkout-session", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ mode: "hosted" }),
-            });
-            const data = await res.json();
-            if (res.ok && data.url) {
-              window.location.href = data.url;
-              return;
-            }
-            setStatus(`Custom checkout error: ${data.error || `HTTP ${res.status}`}`);
-          } catch (err) {
-            setStatus(`Network error opening custom checkout: ${err?.message || err}`);
-          }
+<style>
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    margin-bottom: 0.5rem;
+  }
 
-          btn.disabled = false;
-          btn.textContent = prevLabel;
-        });
+  .support-wrapper {
+    max-width: 850px;
+    margin-top: 2rem;
+  }
 
-        mountEmbeddedCheckout(2500);
-      })();
-    </script>
-  
-    <script is:inline id="custom-amount-standalone">
-      (() => {
-        const btn = document.getElementById("custom-amount-btn");
-        const statusEl = document.getElementById("checkout-status");
-        if (!btn) return;
-        btn.addEventListener("click", async () => {
-          const prevLabel = btn.textContent;
-          btn.disabled = true;
-          btn.textContent = "Opening Stripe...";
-          if (statusEl) statusEl.textContent = "";
-          try {
-            const res = await fetch("/create-checkout-session", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ mode: "hosted" }),
-            });
-            const data = await res.json();
-            if (res.ok && data.url) {
-              window.location.href = data.url;
-              return;
-            }
-            if (statusEl) statusEl.textContent = "Custom checkout error: " + (data.error || "HTTP " + res.status);
-          } catch (err) {
-            if (statusEl) statusEl.textContent = "Network error opening custom checkout: " + (err && err.message ? err.message : err);
-          }
-          btn.disabled = false;
-          btn.textContent = prevLabel;
-        });
-      })();
-    </script>
-  </body>
-</html>
+  .support-card {
+    background: var(--surface-card);
+    color: #141414;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    border-radius: 8px;
+  }
+
+  .support-card h2 {
+    font-family: var(--font-editorial);
+    color: #141414;
+    font-size: 2.2rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .support-card h3 {
+    font-family: var(--font-editorial);
+    color: #141414;
+    font-size: 1.6rem;
+    margin: 0 0 1rem;
+  }
+
+  .description {
+    color: #57534e;
+    margin-bottom: 1.5rem;
+  }
+
+  .amount-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .amount-btn {
+    background: transparent;
+    border: 1px solid #94612E;
+    border-radius: 8px;
+    color: #141414;
+    padding: 1rem 0.5rem;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .amount-btn:hover {
+    background: #ede7dc;
+  }
+
+  .amount-btn[aria-pressed="true"] {
+    background: var(--accent-bronze);
+    border-color: var(--accent-bronze);
+    color: white;
+  }
+
+  #checkout-form {
+    width: 100%;
+  }
+
+  #checkout-status,
+  #custom-status {
+    color: #675443;
+    font-size: 0.95rem;
+    margin: 1rem 0;
+    line-height: 1.6;
+  }
+
+  #checkout-status:empty,
+  #custom-status:empty {
+    display: none;
+  }
+
+  .custom-section,
+  .cashapp-section {
+    border-top: 1px solid #d8cbb8;
+    padding-top: 1.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .btn-bronze {
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 0.9rem 1.5rem;
+  }
+
+  .btn-bronze:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .cashapp-btn {
+    display: inline-block;
+    padding: 0.9rem 1.5rem;
+    border-radius: 6px;
+    background: #141414;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .cashapp-btn:hover {
+    background: #94612E;
+  }
+
+  #return-message {
+    color: #141414;
+    padding: 1rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 480px) {
+    .amount-selector {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cashapp-btn,
+    .btn-bronze {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+    }
+  }
+</style>
