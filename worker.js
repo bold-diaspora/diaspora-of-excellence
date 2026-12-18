@@ -5,7 +5,7 @@ export default {
     if (url.pathname === "/create-checkout-session" && request.method === "POST") {
       if (!env.STRIPE_SECRET_KEY) {
         return new Response(
-          JSON.stringify({ error: "Missing STRIPE_SECRET_KEY environment variable." }),
+          JSON.stringify({ error: "Missing STRIPE_SECRET_KEY environment variable.", keys: Object.keys(env || {}) }),
           { status: 500, headers: { "Content-Type": "application/json" } }
         );
       }
