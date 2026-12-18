@@ -50,12 +50,65 @@ const CASHAPP_URL = "https://cash.app/$BoldDiaspora";
 
       .intro {
         color: var(--muted);
-        margin-bottom: 2rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .amount-selector {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .amount-btn {
+        padding: 0.55rem 1.1rem;
+        border: 1px solid var(--card-border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 4px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .amount-btn.active,
+      .amount-btn:hover {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: var(--bg);
       }
 
       #checkout-form {
         min-height: 280px;
         margin-bottom: 2rem;
+      }
+
+      .custom-amount-box {
+        border-top: 1px solid var(--card-border);
+        padding-top: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .custom-amount-box p {
+        margin: 0 0 0.75rem;
+        color: var(--muted);
+      }
+
+      .custom-btn {
+        display: inline-block;
+        padding: 0.7rem 1.35rem;
+        border: none;
+        background-color: var(--accent);
+        color: var(--bg);
+        border-radius: 4px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .custom-btn:disabled {
+        opacity: 0.7;
+        cursor: wait;
       }
 
       .alt-methods {
@@ -89,7 +142,21 @@ const CASHAPP_URL = "https://cash.app/$BoldDiaspora";
         Voluntary one-time contributions help fund independent essays, research, and ongoing publishing.
       </p>
 
+      <div class="amount-selector" id="amount-selector">
+        <button type="button" class="amount-btn" data-amount="1000">$10</button>
+        <button type="button" class="amount-btn active" data-amount="2500">$25</button>
+        <button type="button" class="amount-btn" data-amount="5000">$50</button>
+        <button type="button" class="amount-btn" data-amount="10000">$100</button>
+      </div>
+
       <div id="checkout-form"></div>
+
+      <div class="custom-amount-box">
+        <p>Want to select your own amount?</p>
+        <button id="custom-amount-btn" class="custom-btn" type="button">
+          Click here to enter a custom amount
+        </button>
+      </div>
 
       <div class="alt-methods">
         <a class="alt-btn" href={CASHAPP_URL} target="_blank" rel="noopener noreferrer">
@@ -99,7 +166,7 @@ const CASHAPP_URL = "https://cash.app/$BoldDiaspora";
     </main>
 
     <script is:inline>
-      (async () => {
+      (() => {
         const stripe = Stripe(
           "pk_live_51UnZxs0k0JeDEbzrIQCZmJ7yfh3IVPBoldHCUszPmhldN9Vo99Ka1NkI4xtmkenBjRRT7fXJZvQOxf9ppD820ILO00C3AG123S"
         );
@@ -122,29 +189,83 @@ const CASHAPP_URL = "https://cash.app/$BoldDiaspora";
         });
 
         const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        let currentCheckout = null;
+        let currentForm = null;
 
-        const clientSecret = fetch("/create-checkout-session", { method: "POST" })
-          .then((res) => res.json())
-          .then((json) => json.client_secret);
+        async function mountEmbeddedCheckout(amount) {
+          const container = document.getElementById("checkout-form");
+          if (currentForm && typeof currentForm.unmount === "function") {
+            currentForm.unmount();
+          }
+          container.innerHTML = "";
 
-        const checkout = stripe.initCheckoutFormSdk({
-          clientSecret,
-          appearance: getAppearance(mediaQuery.matches),
-        });
+          const clientSecret = fetch("/create-checkout-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount }),
+          })
+            .then((res) => res.json())
+            .then((json) => json.client_secret);
 
-        const checkoutForm = checkout.createForm({ layout: "expanded" });
-        checkoutForm.mount("#checkout-form");
+          currentCheckout = stripe.initCheckoutFormSdk({
+            clientSecret,
+            appearance: getAppearance(mediaQuery.matches),
+          });
+
+          currentForm = currentCheckout.createForm({ layout: "expanded" });
+          currentForm.mount("#checkout-form");
+
+          const loadActionsResult = await currentCheckout.loadActions();
+          if (loadActionsResult.type === "success") {
+            currentForm.on("confirm", (event) => {
+              loadActionsResult.actions.confirm({ formConfirmEvent: event });
+            });
+          }
+        }
 
         mediaQuery.addEventListener("change", (event) => {
-          checkout.changeAppearance(getAppearance(event.matches));
+          if (currentCheckout) {
+            currentCheckout.changeAppearance(getAppearance(event.matches));
+          }
         });
 
-        const loadActionsResult = await checkout.loadActions();
-        if (loadActionsResult.type === "success") {
-          checkoutForm.on("confirm", (event) => {
-            loadActionsResult.actions.confirm({ formConfirmEvent: event });
+        // Initial load at $25
+        mountEmbeddedCheckout(2500);
+
+        // Preset amount buttons
+        document.querySelectorAll(".amount-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".amount-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            mountEmbeddedCheckout(Number(btn.dataset.amount));
           });
-        }
+        });
+
+        // Hosted custom-amount button
+        document.getElementById("custom-amount-btn")?.addEventListener("click", async () => {
+          const btn = document.getElementById("custom-amount-btn");
+          btn.disabled = true;
+          btn.textContent = "Opening Stripe...";
+          try {
+            const res = await fetch("/create-checkout-session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ mode: "hosted" }),
+            });
+            const data = await res.json();
+            if (data.url) {
+              window.location.href = data.url;
+            } else {
+              alert(data.error || "Could not open custom checkout.");
+              btn.disabled = false;
+              btn.textContent = "Click here to enter a custom amount";
+            }
+          } catch {
+            alert("Network error. Please try again.");
+            btn.disabled = false;
+            btn.textContent = "Click here to enter a custom amount";
+          }
+        });
       })();
     </script>
   </body>
